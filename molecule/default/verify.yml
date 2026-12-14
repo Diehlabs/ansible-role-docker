@@ -1,10 +1,36 @@
 ---
-# This is an example playbook to execute Ansible tests.
-
 - name: Verify
   hosts: all
   gather_facts: false
   tasks:
-  - name: Example assertion
-    assert:
-      that: true
+    - name: Check the Docker daemon answers
+      ansible.builtin.command: docker info --format '{{ "{{" }}.ServerVersion{{ "}}" }}'
+      changed_when: false
+
+    - name: Check the compose and buildx plugins are installed
+      ansible.builtin.command: "docker {{ item }} version"
+      changed_when: false
+      loop: [compose, buildx]
+
+    - name: Check the Docker SDK for Python imports
+      ansible.builtin.command: python3 -c 'import docker'
+      changed_when: false
+
+    - name: Read the docker group
+      ansible.builtin.getent:
+        database: group
+        key: docker
+
+    - name: Check docker_group_members were added
+      ansible.builtin.assert:
+        that: "item in getent_group.docker[2].split(',')"
+      loop: [chris, joe]
+
+    - name: Check apt only has one Docker source
+      ansible.builtin.command: grep -rl download.docker.com /etc/apt/sources.list.d/
+      register: docker_sources
+      changed_when: false
+
+    - name: Assert docker.list is the only one
+      ansible.builtin.assert:
+        that: docker_sources.stdout_lines == ['/etc/apt/sources.list.d/docker.list']

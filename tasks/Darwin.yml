@@ -1,5 +1,11 @@
 ---
-- name: Installing Homebrew Cask Packages (Docker)
-  homebrew_cask:
-    name: [ "docker" ]
+- name: Install Docker Desktop
+  community.general.homebrew_cask:
+    name: docker
     state: present
+
+# Required for Ansible to perform docker tasks like running containers
+- name: Install Docker SDK for Python
+  ansible.builtin.pip:
+    name: docker
+    executable: "{{ docker_pip_executable }}"
