@@ -1,4 +1,16 @@
 ---
-docker_group_members:
-docker_package: docker-ce
+# Users to add to the docker group.
+docker_group_members: []
+
+# Debian/Ubuntu: packages installed from Docker's apt repository.
+docker_packages:
+  - docker-ce
+  - docker-ce-cli
+  - containerd.io
+  - docker-buildx-plugin
+  - docker-compose-plugin
+
+# macOS only: pip used to install the Docker SDK for Python. On
+# Debian/Ubuntu the SDK comes from apt (python3-docker), because pip
+# can't install into the system Python there (PEP 668).
 docker_pip_executable: /usr/local/bin/pip3
