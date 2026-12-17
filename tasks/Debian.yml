@@ -57,6 +57,15 @@
     name: "{{ docker_absent_packages }}"
     state: absent
 
+# A dry run doesn't write the new repo file, so apt can't see its packages
+# yet and the install would fail. Say so instead of failing.
+- name: Report that the install can't be previewed
+  ansible.builtin.debug:
+    msg: >-
+      Docker's apt repository changes on this run, so a dry run can't show
+      the install. A real run installs {{ docker_package_specs | join(', ') }}.
+  when: ansible_check_mode and docker_apt_repo is changed
+
 - name: Install Docker
   ansible.builtin.apt:
     name: "{{ docker_package_specs }}"
@@ -64,6 +73,7 @@
     update_cache: "{{ docker_apt_repo is changed }}"
     allow_downgrade: true
     allow_change_held_packages: true
+  when: not (ansible_check_mode and docker_apt_repo is changed)
 
 # Pinned packages are held so `apt upgrade` can't move them; unpinned ones
 # are released, in case an earlier run pinned them.
