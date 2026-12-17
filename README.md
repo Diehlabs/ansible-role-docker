@@ -16,6 +16,13 @@ Role Variables
 | --- | --- | --- |
 | `docker_group_members` | `[]` | Users to add to the `docker` group. |
 | `docker_packages` | engine, CLI, containerd, buildx and compose plugins | Packages installed from Docker's apt repository. |
+| `docker_version` | `""` | Upstream version for `docker-ce` and `docker-ce-cli`, e.g. `29.10.2`. |
+| `docker_containerd_version` | `""` | Version for `containerd.io`. |
+| `docker_buildx_version` | `""` | Version for `docker-buildx-plugin`. |
+| `docker_compose_version` | `""` | Version for `docker-compose-plugin`. |
+| `docker_absent_packages` | `[docker-compose]` | Packages to remove (Compose v1, replaced by the plugin). |
+
+A pinned package is installed at exactly that version (upgrading or downgrading to it) and apt-held, so `apt upgrade` leaves it alone; change the variable to move it. Unpinned packages are installed if missing, never upgraded, and have any earlier hold released. `apt-cache madison <package>` lists the available versions.
 | `docker_pip_executable` | `/usr/local/bin/pip3` | macOS only: the pip that installs the Docker SDK for Python. |
 
 Example Playbook

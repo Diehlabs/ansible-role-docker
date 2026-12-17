@@ -16,3 +16,7 @@
         docker_group_members:
           - chris
           - joe
+        # Pin some packages, not all, to cover both paths. Not the newest
+        # releases, so the test also proves pinning installs an older one.
+        docker_version: "29.0.0"
+        docker_compose_version: "2.40.3"

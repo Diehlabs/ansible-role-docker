@@ -26,6 +26,22 @@
         that: "item in getent_group.docker[2].split(',')"
       loop: [chris, joe]
 
+    - name: Read installed package versions and holds
+      ansible.builtin.command: >-
+        dpkg-query -W -f='${Package} ${Version} ${Status}\n'
+        docker-ce docker-ce-cli docker-compose-plugin containerd.io
+      register: docker_pkgs
+      changed_when: false
+
+    - name: Check pinned packages are at their version and held, unpinned ones aren't held
+      ansible.builtin.assert:
+        that:
+          - docker_pkgs.stdout is search('docker-ce 5:29.0.0-1~\\S+ hold ok installed')
+          - docker_pkgs.stdout is search('docker-ce-cli 5:29.0.0-1~\\S+ hold ok installed')
+          - docker_pkgs.stdout is search('docker-compose-plugin 2.40.3-1~\\S+ hold ok installed')
+          - docker_pkgs.stdout is search('containerd.io \\S+ install ok installed')
+        fail_msg: "{{ docker_pkgs.stdout }}"
+
     - name: Check apt only has one Docker source
       ansible.builtin.command: grep -rl download.docker.com /etc/apt/sources.list.d/
       register: docker_sources

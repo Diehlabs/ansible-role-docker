@@ -38,11 +38,40 @@
       {{ ansible_facts['distribution_release'] }} stable
   register: docker_apt_repo
 
+# "pkg=<epoch><version>-*" matches every distro build of that upstream
+# version (e.g. 5:29.10.2-1~ubuntu.24.04~noble) and nothing else.
+- name: Start the package list
+  ansible.builtin.set_fact:
+    docker_package_specs: []
+
+- name: Work out package versions
+  ansible.builtin.set_fact:
+    docker_package_specs: >-
+      {{ docker_package_specs + [item ~ (
+           ('=' ~ docker_package_epochs.get(item, '') ~ docker_package_versions[item] ~ '-*')
+           if docker_package_versions.get(item) else '')] }}
+  loop: "{{ docker_packages }}"
+
+- name: Remove packages Docker replaced
+  ansible.builtin.apt:
+    name: "{{ docker_absent_packages }}"
+    state: absent
+
 - name: Install Docker
   ansible.builtin.apt:
-    name: "{{ docker_packages }}"
+    name: "{{ docker_package_specs }}"
     state: present
     update_cache: "{{ docker_apt_repo is changed }}"
+    allow_downgrade: true
+    allow_change_held_packages: true
+
+# Pinned packages are held so `apt upgrade` can't move them; unpinned ones
+# are released, in case an earlier run pinned them.
+- name: Hold pinned Docker packages
+  ansible.builtin.dpkg_selections:
+    name: "{{ item }}"
+    selection: "{{ 'hold' if docker_package_versions.get(item) else 'install' }}"
+  loop: "{{ docker_packages }}"
 
 - name: Ensure Docker is running and starts at boot
   ansible.builtin.systemd_service:

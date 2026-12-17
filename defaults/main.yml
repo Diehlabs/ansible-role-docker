@@ -10,6 +10,22 @@ docker_packages:
   - docker-buildx-plugin
   - docker-compose-plugin
 
+# Debian/Ubuntu: upstream versions to pin, e.g. "29.10.2" (no epoch or
+# distro suffix; `apt-cache madison docker-ce` lists what's available).
+# A pinned package is installed at exactly that version, upgraded or
+# downgraded to it, and apt-held so `apt upgrade` leaves it alone. Empty
+# means unpinned: install the latest if missing, never upgrade, and
+# release any hold this role set before.
+docker_version: ""             # docker-ce and docker-ce-cli
+docker_containerd_version: ""  # containerd.io
+docker_buildx_version: ""      # docker-buildx-plugin
+docker_compose_version: ""     # docker-compose-plugin
+
+# Debian/Ubuntu: packages to remove. docker-compose is Compose v1 (Python),
+# replaced by docker-compose-plugin (`docker compose`).
+docker_absent_packages:
+  - docker-compose
+
 # macOS only: pip used to install the Docker SDK for Python. On
 # Debian/Ubuntu the SDK comes from apt (python3-docker), because pip
 # can't install into the system Python there (PEP 668).

@@ -1,4 +1,17 @@
 ---
+# Package -> pinned upstream version (see defaults/main.yml).
+docker_package_versions:
+  docker-ce: "{{ docker_version }}"
+  docker-ce-cli: "{{ docker_version }}"
+  containerd.io: "{{ docker_containerd_version }}"
+  docker-buildx-plugin: "{{ docker_buildx_version }}"
+  docker-compose-plugin: "{{ docker_compose_version }}"
+
+# Debian epochs on Docker's packages; only the engine and CLI have one.
+docker_package_epochs:
+  docker-ce: "5:"
+  docker-ce-cli: "5:"
+
 # ansible_facts['architecture'] -> Debian architecture name
 docker_apt_arch:
   x86_64: amd64
